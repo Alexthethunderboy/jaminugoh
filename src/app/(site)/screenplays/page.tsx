@@ -1,4 +1,5 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
 import { client } from '@/sanity/lib/client';
 import { screenplaysQuery } from '@/sanity/lib/queries';
 import { H1, Metadata } from '@/components/ui/typography';
@@ -14,19 +15,8 @@ export interface Screenplay {
 }
 
 export default async function ScreenplaysPage() {
-  let screenplays: Screenplay[] = [];
-
-  try {
-    const config = client.config();
-    if (config.projectId && config.projectId !== 'dummy-project-id') {
-      const fetchedScreenplays = await client.fetch(screenplaysQuery);
-      if (fetchedScreenplays && fetchedScreenplays.length > 0) {
-        screenplays = fetchedScreenplays;
-      }
-    }
-  } catch (error) {
-    console.error("Failed to fetch sanity screenplays:", error);
-  }
+  const screenplays: Screenplay[] = await client.fetch(screenplaysQuery);
+  if (screenplays.length === 0) notFound();
 
   return (
     <main className="min-h-screen bg-obsidian text-silver pt-32 pb-24 px-4 md:px-12 relative overflow-hidden">
@@ -53,11 +43,6 @@ export default async function ScreenplaysPage() {
               <p className="font-mono text-body text-silver/50 max-w-md leading-relaxed mb-12">
                 {script.logline}
               </p>
-              
-              <button className="flex items-center gap-4 text-micro group-hover:gap-6 transition-all">
-                <span>View Script Treatment</span>
-                <span className="w-8 h-[1px] bg-silver/40" />
-              </button>
             </div>
           ))}
         </div>

@@ -6,7 +6,7 @@ export const globalSettingsQuery = groq`
     secondaryColor,
     accentColor,
     email,
-    socialLinks,
+    "socialLinks": socialLinks[defined(platform) && defined(url)] { platform, url },
     headshot,
     bio,
     clientRoster
@@ -86,6 +86,6 @@ export const audioTracksQuery = groq`
     title,
     category,
     duration,
-    audioFile
+    "url": audioFile.asset->url
   }
 `

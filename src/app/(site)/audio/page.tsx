@@ -1,4 +1,5 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
 import { client } from '@/sanity/lib/client';
 import { audioTracksQuery } from '@/sanity/lib/queries';
 import { H1, Metadata } from '@/components/ui/typography';
@@ -8,19 +9,8 @@ import { SonicLabTrack } from '@/components/sections/SonicLab';
 export const revalidate = 30;
 
 export default async function AudioPage() {
-  let tracks: SonicLabTrack[] = [];
-
-  try {
-    const config = client.config();
-    if (config.projectId && config.projectId !== 'dummy-project-id') {
-      const fetchedTracks = await client.fetch(audioTracksQuery);
-      if (fetchedTracks && fetchedTracks.length > 0) {
-        tracks = fetchedTracks;
-      }
-    }
-  } catch (error) {
-    console.error("Failed to fetch sanity audio tracks:", error);
-  }
+  const tracks: SonicLabTrack[] = await client.fetch(audioTracksQuery);
+  if (tracks.length === 0) notFound();
 
   return (
     <main className="min-h-screen bg-obsidian text-silver pt-32 pb-24 px-4 md:px-12 relative overflow-hidden">

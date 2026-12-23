@@ -80,7 +80,7 @@ export default function ProjectCard({
     >
       {/* Project Number (Micro) */}
       <div className="absolute top-8 left-8 md:top-12 md:left-12">
-        <Metadata className="text-silver/40">0{index + 1} / Project</Metadata>
+        <Metadata className="text-silver/40">{String(index + 1).padStart(2, '0')} / Project</Metadata>
       </div>
 
       {/* Content Wrapper */}

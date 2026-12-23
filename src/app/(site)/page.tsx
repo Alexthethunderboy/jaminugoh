@@ -4,42 +4,30 @@ import ScreenplayVault from "@/components/sections/ScreenplayVault";
 import SonicLab from "@/components/sections/SonicLab";
 import { Metadata } from "@/components/ui/typography";
 import { client } from "@/sanity/lib/client";
-import { heroSectionQuery, projectsQuery, screenplaysQuery, audioTracksQuery } from "@/sanity/lib/queries";
-import { FALLBACK_HERO, FALLBACK_PROJECTS, FALLBACK_SCRIPTS, FALLBACK_TRACKS } from "@/data/fallback";
+import { heroSectionQuery, projectsQuery, screenplaysQuery, audioTracksQuery, globalSettingsQuery } from "@/sanity/lib/queries";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import type { SocialLink } from "@/components/layout/FloatingNav";
 
 export const revalidate = 30;
 
 export default async function Home() {
-  let hero = FALLBACK_HERO;
-  let projects = FALLBACK_PROJECTS;
-  let screenplays = FALLBACK_SCRIPTS;
-  let tracks = FALLBACK_TRACKS;
-
-  try {
-    const config = client.config();
-    if (config.projectId && config.projectId !== 'dummy-project-id') {
-      const [fetchedHero, fetchedProjects, fetchedScreenplays, fetchedTracks] = await Promise.all([
-        client.fetch(heroSectionQuery),
-        client.fetch(projectsQuery),
-        client.fetch(screenplaysQuery),
-        client.fetch(audioTracksQuery)
-      ]);
-
-      if (fetchedHero) hero = fetchedHero;
-      if (fetchedProjects && fetchedProjects.length > 0) projects = fetchedProjects;
-      if (fetchedScreenplays && fetchedScreenplays.length > 0) screenplays = fetchedScreenplays;
-      if (fetchedTracks && fetchedTracks.length > 0) tracks = fetchedTracks;
-    }
-  } catch (error) {
-    console.error("Failed to fetch sanity data:", error);
-  }
+  // Let CMS errors throw: Next.js then keeps serving the last good page.
+  const [hero, projects, screenplays, tracks, settings] = await Promise.all([
+    client.fetch(heroSectionQuery),
+    client.fetch(projectsQuery),
+    client.fetch(screenplaysQuery),
+    client.fetch(audioTracksQuery),
+    client.fetch(globalSettingsQuery),
+  ]);
+  const socialLinks: SocialLink[] = settings?.socialLinks ?? [];
+  const email = settings?.email || CONTACT_EMAIL;
 
   return (
     <main className="relative min-h-screen">
-      <HeroStream data={hero} />
+      <HeroStream data={hero ?? { title: "Jamin Ugoh", roles: [] }} />
       <WorksGallery projects={projects} />
-      <ScreenplayVault scripts={screenplays} />
-      <SonicLab tracks={tracks} />
+      {screenplays.length > 0 && <ScreenplayVault scripts={screenplays} />}
+      {tracks.length > 0 && <SonicLab tracks={tracks} />}
       
       {/* Footer / Connect Section */}
       <section className="relative min-h-[60vh] bg-charcoal flex flex-col items-center justify-center py-24 text-center">
@@ -48,19 +36,21 @@ export default async function Home() {
           Let&apos;s Talk
         </h2>
         <a 
-          href="mailto:Benjaminugoh@gmail.com" 
+          href={`mailto:${email}`}
           className="text-micro border-b border-silver/20 pb-2 hover:border-silver transition-colors"
         >
-          Benjaminugoh@gmail.com
+          {email}
         </a>
         
-        <div className="mt-24 flex gap-8">
-          {["Instagram", "Vimeo", "YouTube", "LinkedIn"].map((social) => (
-            <a key={social} href="#" className="text-micro text-silver/40 hover:text-white transition-colors">
-              {social}
-            </a>
-          ))}
-        </div>
+        {socialLinks.length > 0 && (
+          <div className="mt-24 flex flex-wrap justify-center gap-8">
+            {socialLinks.map((social) => (
+              <a key={social.url} href={social.url} target="_blank" rel="noopener noreferrer" className="text-micro text-silver/40 hover:text-white transition-colors">
+                {social.platform}
+              </a>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   );

@@ -17,8 +17,7 @@ export default function WorksGallery({ projects }: { projects: any[] }) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [hasScrolled, setHasScrolled] = useState(false);
 
-  const displayedProjects = projects.slice(0, 5);
-  const totalSlides = displayedProjects.length + 1;
+  const totalSlides = projects.length + 1;
 
   const handleScroll = (e: React.UIEvent<HTMLElement>) => {
     if (!hasScrolled && e.currentTarget.scrollLeft > 20) {
@@ -44,7 +43,8 @@ export default function WorksGallery({ projects }: { projects: any[] }) {
           start: "top top",
           end: "bottom bottom",
           scrub: 1,
-          snap: 1 / (totalSlides - 1),
+          // Without inertia: a fast scroll otherwise snaps past projects.
+          snap: { snapTo: 1 / (totalSlides - 1), inertia: false },
         }
       });
     });
@@ -75,7 +75,7 @@ export default function WorksGallery({ projects }: { projects: any[] }) {
           className="relative h-full flex flex-nowrap bg-obsidian w-full md:w-[var(--desktop-width)] overflow-x-auto md:overflow-visible overflow-y-hidden snap-x snap-mandatory no-scrollbar"
           style={{ '--desktop-width': `${totalSlides * 100}vw` } as React.CSSProperties}
         >
-          {displayedProjects.map((project, index) => (
+          {projects.map((project, index) => (
             <div key={project._id || index} className="w-[100vw] h-[100dvh] shrink-0 flex-none snap-center snap-always">
               <ProjectCard 
                 project={project}

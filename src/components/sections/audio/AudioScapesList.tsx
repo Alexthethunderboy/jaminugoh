@@ -4,12 +4,14 @@ import React from 'react';
 import { Metadata } from '@/components/ui/typography';
 import { Play, Pause } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
-import { SonicLabTrack } from '@/components/sections/SonicLab';
+import type { SonicLabTrack } from '@/components/sections/SonicLab';
 
 export default function AudioScapesList({ tracks }: { tracks: SonicLabTrack[] }) {
   const { currentTrack, isPlaying, playTrack, togglePlay, setCursorType } = useAppStore();
 
   const handleTrackClick = (track: SonicLabTrack, index: number) => {
+    if (!track.url) return;
+
     const isThisTrack = currentTrack?.id === (track._id || index.toString());
     
     if (isThisTrack) {
@@ -18,7 +20,7 @@ export default function AudioScapesList({ tracks }: { tracks: SonicLabTrack[] })
       playTrack({
         id: track._id || index.toString(),
         title: track.title || "Unknown Track",
-        url: track.audioUrl || track.fileUrl || track.url || "", // Adjust based on your sanity query
+        url: track.url,
         duration: track.duration || "0:00",
         category: track.category || "Uncategorized"
       });
@@ -34,9 +36,9 @@ export default function AudioScapesList({ tracks }: { tracks: SonicLabTrack[] })
         return (
           <div 
             key={track._id || i}
-            className="group flex flex-col md:flex-row md:items-center justify-between p-6 md:p-8 border border-silver/5 hover:border-silver/20 hover:bg-white/[0.02] transition-all cursor-pointer gap-6 md:gap-0"
+            className={`group flex flex-col md:flex-row md:items-center justify-between p-6 md:p-8 border border-silver/5 hover:border-silver/20 hover:bg-white/[0.02] transition-all ${track.url ? 'cursor-pointer' : ''} gap-6 md:gap-0`}
             onClick={() => handleTrackClick(track, i)}
-            onMouseEnter={() => setCursorType('audio')}
+            onMouseEnter={() => track.url && setCursorType('audio')}
             onMouseLeave={() => setCursorType('default')}
           >
             <div className="flex items-center gap-6 md:gap-12">
@@ -73,13 +75,15 @@ export default function AudioScapesList({ tracks }: { tracks: SonicLabTrack[] })
                   {track.duration}
                 </span>
                 
-                <button className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-silver/20 flex items-center justify-center group-hover:bg-white group-hover:border-white transition-all shrink-0">
-                  {isTrackPlaying ? (
-                    <Pause size={14} className="text-silver group-hover:text-black" />
-                  ) : (
-                    <Play size={14} className="text-silver group-hover:text-black translate-x-[1px]" />
-                  )}
-                </button>
+                {track.url && (
+                  <button className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-silver/20 flex items-center justify-center group-hover:bg-white group-hover:border-white transition-all shrink-0">
+                    {isTrackPlaying ? (
+                      <Pause size={14} className="text-silver group-hover:text-black" />
+                    ) : (
+                      <Play size={14} className="text-silver group-hover:text-black translate-x-[1px]" />
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           </div>

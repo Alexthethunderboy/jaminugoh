@@ -3,6 +3,7 @@
 import React from 'react';
 import { Mail, Link as LinkIcon } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
+import { CONTACT_EMAIL } from '@/lib/contact';
 import TransitionLink from './TransitionLink';
 
 // Custom SVG Icons for Brands (Lucide 1.0 removed them)
@@ -83,7 +84,7 @@ export default function FloatingNav({ data }: { data?: GlobalSettingsData }) {
     displaySocials.push({ name: 'Mail', icon: <Mail size={18} />, href: `mailto:${data.email}` });
   }
 
-  const contactEmail = data?.email ? `mailto:${data.email}` : "mailto:Benjaminugoh@gmail.com";
+  const contactEmail = `mailto:${data?.email || CONTACT_EMAIL}`;
 
   return (
     <nav className="fixed bottom-4 md:bottom-8 left-1/2 -translate-x-1/2 z-[100] animate-in slide-in-from-bottom-8 duration-1000 delay-500 fill-mode-both w-[98vw] max-w-[95vw] md:w-[max-content]">
@@ -107,7 +108,9 @@ export default function FloatingNav({ data }: { data?: GlobalSettingsData }) {
           </a>
         ))}
         
-        <div className="w-[1px] h-3 sm:h-4 md:h-6 bg-white/10 max-[360px]:mx-0 mx-0.5 md:mx-2 shrink-0" />
+        {displaySocials.length > 0 && (
+          <div className="w-[1px] h-3 sm:h-4 md:h-6 bg-white/10 max-[360px]:mx-0 mx-0.5 md:mx-2 shrink-0" />
+        )}
         
         <TransitionLink 
           href="/archive"

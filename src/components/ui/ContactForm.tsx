@@ -16,10 +16,10 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-export default function ContactForm() {
+export default function ContactForm({ email }: { email: string }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const setCursorType = useAppStore((state) => state.setCursorType);
 
   const { register, handleSubmit, formState: { errors }, reset } = useForm<FormData>({
@@ -28,7 +28,7 @@ export default function ContactForm() {
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    setError(null);
+    setError(false);
     
     try {
       const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
@@ -36,20 +36,19 @@ export default function ContactForm() {
       const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
       if (!serviceId || !templateId || !publicKey) {
-        console.warn('EmailJS environment variables are missing. Simulating success.');
-        await new Promise(resolve => setTimeout(resolve, 1000));
-      } else {
-        await emailjs.send(
-          serviceId,
-          templateId,
-          {
-            from_name: data.name,
-            reply_to: data.email,
-            message: data.message,
-          },
-          publicKey
-        );
+        throw new Error('EmailJS environment variables are missing.');
       }
+
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          from_name: data.name,
+          reply_to: data.email,
+          message: data.message,
+        },
+        publicKey
+      );
 
       setIsSuccess(true);
       reset();
@@ -58,7 +57,7 @@ export default function ContactForm() {
       setTimeout(() => setIsSuccess(false), 5000);
     } catch (err) {
       console.error('EmailJS error:', err);
-      setError('Something went wrong. Please try again.');
+      setError(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -106,7 +105,10 @@ export default function ContactForm() {
         </div>
 
         {error && (
-          <div className="text-red-500 text-sm font-mono">{error}</div>
+          <p role="alert" className="text-red-400 text-sm font-mono">
+            Your message was not sent. Please email{' '}
+            <a href={`mailto:${email}`} className="underline">{email}</a> instead.
+          </p>
         )}
 
         <button

@@ -20,19 +20,7 @@ export interface ArchiveProject {
 }
 
 export default async function ArchivePage() {
-  let projects: ArchiveProject[] = [];
-
-  try {
-    const config = client.config();
-    if (config.projectId && config.projectId !== 'dummy-project-id') {
-      const fetchedProjects = await client.fetch(projectsQuery);
-      if (fetchedProjects && fetchedProjects.length > 0) {
-        projects = fetchedProjects;
-      }
-    }
-  } catch (error) {
-    console.error("Failed to fetch sanity projects for archive:", error);
-  }
+  const projects: ArchiveProject[] = await client.fetch(projectsQuery);
 
   return (
     <main className="min-h-screen bg-obsidian text-silver pt-32 pb-24 px-4 md:px-12">

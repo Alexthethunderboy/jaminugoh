@@ -8,7 +8,7 @@
   --font-display: var(--font-inter), sans-serif;
   --font-mono: var(--font-roboto-mono), monospace;
   
-  --font-size-h1: clamp(4rem, 12vw, 12rem);
+  --font-size-h1: clamp(2.75rem, 12vw, 12rem);
   --line-height-h1: 0.85;
   --letter-spacing-h1: -0.03em;
   --letter-spacing-h1: -0.03em;

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { useAppStore } from '@/lib/store';
+import { CONTACT_EMAIL } from '@/lib/contact';
 import gsap from 'gsap';
 import { X } from 'lucide-react';
 import { PortableText } from '@portabletext/react';
@@ -118,7 +119,7 @@ export default function InfoDrawer({ data }: { data: GlobalSettingsData | null |
           {/* ALWAYS show the Contact Form regardless of Sanity config */}
           <div className={`pt-12 mt-12 ${hasContent ? 'border-t border-white/10' : ''}`}>
             <h3 className="text-micro text-silver/40 uppercase tracking-widest mb-6">Direct Inquiry</h3>
-            <ContactForm />
+            <ContactForm email={displayData.email || CONTACT_EMAIL} />
           </div>
 
         </div>

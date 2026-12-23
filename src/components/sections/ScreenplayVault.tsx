@@ -30,11 +30,6 @@ export default function ScreenplayVault({ scripts }: { scripts: any[] }) {
               <p className="font-mono text-body text-silver/50 max-w-md leading-relaxed mb-12">
                 {script.logline}
               </p>
-              
-              <button className="flex items-center gap-4 text-micro group-hover:gap-6 transition-all">
-                <span>View Script Treatment</span>
-                <span className="w-8 h-[1px] bg-silver/40" />
-              </button>
             </div>
           ))}
         </div>
