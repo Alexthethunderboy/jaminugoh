@@ -1,91 +1,49 @@
 import { groq } from 'next-sanity'
 
-export const globalSettingsQuery = groq`
-  *[_type == "globalSettings"][0] {
-    primaryColor,
-    secondaryColor,
-    accentColor,
-    email,
-    "socialLinks": socialLinks[defined(platform) && defined(url)] { platform, url },
-    headshot,
-    bio,
-    clientRoster
-  }
+const filmFields = groq`
+  _id,
+  title,
+  "slug": slug.current,
+  role,
+  year,
+  "group": coalesce(group, select(
+    role match "Produc*" => "produced",
+    role in ["Cinematographer", "Director of Photography"] => "shot",
+    "directed"
+  )),
+  summary,
+  poster,
+  posterUrl,
+  youtubeUrl,
+  "videoUrl": coalesce(videoFile.asset->url, videoUrl)
 `
 
-export const heroSectionQuery = groq`
-  *[_type == "heroSection"][0] {
-    title,
-    roles,
-    "videoFileUrl": videoFile.asset->url,
-    videoUrl,
-    poster,
-    posterUrl
-  }
+export const filmsQuery = groq`
+  *[_type == "project" && defined(slug.current)] | order(sortOrder asc, year desc) { ${filmFields} }
 `
 
-export const projectsQuery = groq`
-  *[_type == "project"] | order(year desc, _createdAt desc) {
-    _id,
-    title,
-    "slug": slug.current,
-    role,
-    year,
-    "videoFileUrl": videoFile.asset->url,
-    videoUrl,
-    youtubeUrl,
-    "trailerVideoFileUrl": trailerVideoFile.asset->url,
-    trailerVideoUrl,
-    trailerYoutubeUrl,
-    poster,
-    posterUrl
-  }
-`
-
-export const projectBySlugQuery = groq`
+export const filmBySlugQuery = groq`
   *[_type == "project" && slug.current == $slug][0] {
-    _id,
-    title,
-    "slug": slug.current,
-    role,
-    year,
+    ${filmFields},
     description,
-    "videoFileUrl": videoFile.asset->url,
-    videoUrl,
-    youtubeUrl,
-    "trailerVideoFileUrl": trailerVideoFile.asset->url,
-    trailerVideoUrl,
-    trailerYoutubeUrl,
-    poster,
-    posterUrl,
-    "scriptFileUrl": scriptFile.asset->url,
-    scriptUrl,
-    expandedGallery[] {
-      mediaType,
-      imageFile,
+    credits[] { role, names },
+    "scriptUrl": coalesce(scriptFile.asset->url, scriptUrl),
+    "trailerUrl": coalesce(trailerYoutubeUrl, trailerVideoFile.asset->url, trailerVideoUrl),
+    "gallery": expandedGallery[] {
+      "image": imageFile,
       imageUrl,
-      "videoFileUrl": videoFile.asset->url,
-      videoUrl
+      "videoUrl": coalesce(videoFile.asset->url, videoUrl)
     }
   }
 `
 
-export const screenplaysQuery = groq`
-  *[_type == "screenplay"] | order(sortOrder asc) {
-    _id,
-    title,
-    type,
-    status,
-    logline
-  }
-`
-
-export const audioTracksQuery = groq`
-  *[_type == "audioTrack"] | order(sortOrder asc) {
-    _id,
-    title,
-    category,
-    duration,
-    "url": audioFile.asset->url
+export const settingsQuery = groq`
+  *[_type == "globalSettings"][0] {
+    email,
+    bio,
+    headshot,
+    clientRoster,
+    "socialLinks": socialLinks[defined(platform) && defined(url)] { platform, url },
+    "roles": *[_type == "heroSection"][0].roles
   }
 `

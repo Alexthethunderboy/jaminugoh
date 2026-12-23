@@ -19,6 +19,45 @@ export const project = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'group',
+      title: 'Where It Appears',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Full screen on the home page', value: 'feature' },
+          { title: 'Also directed', value: 'directed' },
+          { title: 'Shot', value: 'shot' },
+          { title: 'Produced', value: 'produced' },
+        ],
+        layout: 'radio',
+      },
+      description: 'If empty, the role decides.',
+    }),
+    defineField({
+      name: 'summary',
+      title: 'Short Summary',
+      type: 'text',
+      rows: 2,
+      description: 'One or two sentences for the home page and search results.',
+      validation: (rule) => rule.max(160).warning('Search results cut longer summaries.'),
+    }),
+    defineField({
+      name: 'credits',
+      title: 'Credits',
+      type: 'array',
+      description: 'The full crew, in the order they appear on the film page.',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            defineField({ name: 'role', title: 'Credit', type: 'string', description: 'e.g. directed by', validation: (rule) => rule.required() }),
+            defineField({ name: 'names', title: 'Names', type: 'string', validation: (rule) => rule.required() }),
+          ],
+          preview: { select: { title: 'names', subtitle: 'role' } },
+        },
+      ],
+    }),
+    defineField({
       name: 'description',
       title: 'Project Description',
       type: 'array',
@@ -79,7 +118,7 @@ export const project = defineType({
       title: 'Poster Image',
       type: 'image',
       options: { hotspot: true },
-      description: 'Used for the WebGL distortion effect and video fallback.',
+      description: 'Shown in the work section and on the film page.',
     }),
     defineField({
       name: 'posterUrl',
