@@ -20,8 +20,9 @@ const filmFields = groq`
   "videoUrl": coalesce(videoFile.asset->url, videoUrl)
 `
 
+// Visual pieces belong to the Visual Expressions gallery.
 export const filmsQuery = groq`
-  *[_type == "project" && defined(slug.current)] | order(sortOrder asc, year desc) { ${filmFields} }
+  *[_type == "project" && defined(slug.current) && format != "Visual piece"] | order(sortOrder asc, year desc) { ${filmFields} }
 `
 
 export const filmBySlugQuery = groq`
@@ -39,16 +40,17 @@ export const filmBySlugQuery = groq`
   }
 `
 
-export const visualSetsQuery = groq`
-  *[_type == "visualSet" && count(shots[defined(asset)]) > 0] | order(sortOrder asc, _createdAt desc) {
-    _id,
-    title,
-    intro,
+export const galleryQuery = groq`
+  *[_type == "gallery"] | order(_createdAt asc) {
     "shots": shots[defined(asset)] {
       _key,
       caption,
+      category,
+      place,
+      year,
       "photo": select(_type == "photo" => { asset, crop, hotspot }),
-      "videoUrl": select(_type == "video" => asset->url)
+      "videoUrl": select(_type == "video" => asset->url),
+      "videoRef": select(_type == "video" => asset._ref)
     }
   }
 `
@@ -70,7 +72,7 @@ export const settingsQuery = groq`
     clientRoster,
     "socialLinks": socialLinks[defined(platform) && defined(url)] { platform, url },
     "roles": *[_type == "heroSection"][0].roles,
-    "hasVisuals": count(*[_type == "visualSet" && count(shots[defined(asset)]) > 0]) > 0,
+    "hasVisuals": count(*[_type == "gallery" && count(shots[defined(asset)]) > 0]) > 0,
     "hasMusic": count(*[${playable}]) > 0
   }
 `

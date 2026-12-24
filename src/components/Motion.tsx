@@ -1,21 +1,16 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 
-const REDUCED = '(prefers-reduced-motion: reduce)';
-const subscribe = (changed: () => void) => {
-  const query = matchMedia(REDUCED);
-  query.addEventListener('change', changed);
-  return () => query.removeEventListener('change', changed);
-};
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 
 /** Drives every scroll effect, and plays silent clips only while they are on screen. */
 export default function Motion() {
   const path = usePathname();
-  const reduced = useSyncExternalStore(subscribe, () => matchMedia(REDUCED).matches, () => false);
+  const reduced = useReducedMotion();
   const [choice, setChoice] = useState<boolean | null>(null);
   const [visible, setVisible] = useState(false);
   const playing = choice ?? !reduced;

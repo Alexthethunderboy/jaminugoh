@@ -4,9 +4,11 @@ import Link from 'next/link';
 import Clip from '@/components/Clip';
 import Scene from '@/components/Scene';
 import Still from '@/components/Still';
+import Strip from '@/components/Strip';
 import WatchFilm from '@/components/WatchFilm';
 import { clips } from '@/content/media';
-import { creditFor, formatOf, getFilms, getVisualSets, getSettings, PERSON, sentence, type Film, type Group } from '@/lib/films';
+import { creditFor, formatOf, getFilms, getShots, getSettings, PERSON, sentence, type Film, type Group } from '@/lib/films';
+import { slidesOf } from '@/lib/slides';
 import { resolveStill } from '@/lib/still';
 
 export const revalidate = 30;
@@ -36,8 +38,8 @@ function Tile({ film }: { film: Film }) {
 }
 
 export default async function Home() {
-  const [films, settings, sets] = await Promise.all([getFilms(), getSettings(), getVisualSets()]);
-  const shots = sets.flatMap((set) => set.shots).slice(0, 3);
+  const [films, settings, gallery] = await Promise.all([getFilms(), getSettings(), getShots()]);
+  const shots = slidesOf(gallery.slice(0, 6));
   const roles = sentence(settings?.roles ?? []);
 
   return (
@@ -72,20 +74,9 @@ export default async function Home() {
         <div className="work" id="work">
           {shots.length > 0 && (
             <section>
-              <h2 className="cut"><span>Photos and videos</span></h2>
-              <div className="row shots">
-                {shots.map(({ _key, caption, photo, videoUrl }) => {
-                  const still = resolveStill(photo, null);
-                  return (
-                    <Link key={_key} href="/visual-expressions" aria-label={caption ?? 'Visual Expressions'} style={{ '--ratio': still ? still.width / still.height : 16 / 9 } as CSSProperties}>
-                      <span className={still ? 'im' : 'im moving'}>
-                        {still ? <Still still={still} alt="" sizes="50vw" /> : <video src={`${videoUrl}#t=0.1`} preload="metadata" muted playsInline data-film />}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-              <p className="more"><Link className="btn" href="/visual-expressions">See them all</Link></p>
+              <h2 className="cut"><span>Visual Expressions</span></h2>
+              <Strip shots={shots} />
+              <p className="more"><Link className="btn" href="/visual-expressions">See the photos and videos</Link></p>
             </section>
           )}
           {groups.map(({ key, title }) => {

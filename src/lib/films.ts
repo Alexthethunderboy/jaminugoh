@@ -1,7 +1,7 @@
 import type { PortableTextBlock } from '@portabletext/react';
 import type { Image } from 'sanity';
 import { client } from '@/sanity/lib/client';
-import { filmBySlugQuery, filmsQuery, visualSetsQuery, settingsQuery, tracksQuery } from '@/sanity/lib/queries';
+import { filmBySlugQuery, filmsQuery, galleryQuery, settingsQuery, tracksQuery } from '@/sanity/lib/queries';
 
 export const PERSON = 'Jamin Ugoh';
 
@@ -45,15 +45,12 @@ export interface Settings {
 export interface Shot {
   _key: string;
   caption: string | null;
+  category: string | null;
+  place: string | null;
+  year: string | null;
   photo: Image | null;
   videoUrl: string | null;
-}
-
-export interface VisualSet {
-  _id: string;
-  title: string;
-  intro: string | null;
-  shots: Shot[];
+  videoRef: string | null;
 }
 
 export interface Track {
@@ -76,7 +73,7 @@ export const getFilm = async (slug: string) => {
   return film && tidy(film);
 };
 
-export const getVisualSets = () => client.fetch<VisualSet[]>(visualSetsQuery);
+export const getShots = async () => (await client.fetch<{ shots: Shot[] | null }[]>(galleryQuery)).flatMap(({ shots }) => shots ?? []);
 
 export const getTracks = () => client.fetch<Track[]>(tracksQuery);
 

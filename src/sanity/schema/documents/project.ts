@@ -79,6 +79,7 @@ export const project = defineType({
       name: 'format',
       title: 'Format',
       type: 'string',
+      description: 'A visual piece stays out of the film list. Add its video to Visual Expressions instead.',
       options: { list: ['Short film', 'Music video', 'Documentary', 'Visual piece'] },
     }),
     defineField({
