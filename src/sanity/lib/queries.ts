@@ -6,6 +6,8 @@ const filmFields = groq`
   "slug": slug.current,
   role,
   year,
+  format,
+  minutes,
   "group": coalesce(group, select(
     role match "Produc*" => "produced",
     role in ["Cinematographer", "Director of Photography"] => "shot",
@@ -37,6 +39,29 @@ export const filmBySlugQuery = groq`
   }
 `
 
+export const photoSetsQuery = groq`
+  *[_type == "photoSet" && count(shots[defined(asset)]) > 0] | order(sortOrder asc, _createdAt desc) {
+    _id,
+    title,
+    intro,
+    "shots": shots[defined(asset)] {
+      _key,
+      caption,
+      "photo": select(_type == "photo" => { asset, crop, hotspot }),
+      "clipUrl": select(_type == "clip" => asset->url)
+    }
+  }
+`
+
+const playable = groq`_type == "audioTrack" && (defined(audioFile.asset) || defined(listenUrl))`
+
+export const tracksQuery = groq`
+  *[${playable}] | order(sortOrder asc, _createdAt desc) {
+    _id, title, category, year, duration, cover, listenUrl,
+    "audioUrl": audioFile.asset->url
+  }
+`
+
 export const settingsQuery = groq`
   *[_type == "globalSettings"][0] {
     email,
@@ -44,6 +69,8 @@ export const settingsQuery = groq`
     headshot,
     clientRoster,
     "socialLinks": socialLinks[defined(platform) && defined(url)] { platform, url },
-    "roles": *[_type == "heroSection"][0].roles
+    "roles": *[_type == "heroSection"][0].roles,
+    "hasPhotos": count(*[_type == "photoSet" && count(shots[defined(asset)]) > 0]) > 0,
+    "hasMusic": count(*[${playable}]) > 0
   }
 `

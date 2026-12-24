@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PortableText } from '@portabletext/react';
-import Player from '@/components/Player';
 import Scene from '@/components/Scene';
 import Still from '@/components/Still';
+import WatchFilm from '@/components/WatchFilm';
 import { clips } from '@/content/media';
-import { creditFor, getFilm, getFilms, PERSON, youtubeId } from '@/lib/films';
+import { creditFor, formatOf, getFilm, getFilms, PERSON } from '@/lib/films';
 import { resolveStill, type StillSource } from '@/lib/still';
 
 interface FilmPageProps {
@@ -30,27 +31,28 @@ export async function generateMetadata({ params }: FilmPageProps): Promise<Metad
 }
 
 export default async function FilmPage({ params }: FilmPageProps) {
-  const film = await getFilm((await params).slug);
+  const { slug } = await params;
+  const [film, films] = await Promise.all([getFilm(slug), getFilms()]);
   if (!film) notFound();
+  const next = films[(films.findIndex((other) => other.slug === slug) + 1) % films.length];
 
   const clip = clips[film.slug];
   const frame: StillSource | null = clip ? { src: `/film/${clip.name}-poster.jpg`, width: 1920, height: 1080 } : null;
   const still = resolveStill(film.poster, film.posterUrl) ?? frame;
-  const picture = still && <Still still={still} alt={`Still from ${film.title}`} sizes="60vw" />;
-  const id = youtubeId(film.youtubeUrl) ?? youtubeId(film.videoUrl);
   const credits = film.credits?.length ? film.credits : [{ role: creditFor(film.role), names: PERSON }];
 
   return (
     <>
-      <Scene film={film} opening />
+      <Scene film={film} opening>
+        <p className="credit"><i>{creditFor(film.role)}</i> {PERSON}, {film.year}</p>
+        <p>{formatOf(film)}</p>
+        <WatchFilm film={film} />
+      </Scene>
       <main>
         <section className="lead">
-          {id || film.videoUrl
-            ? <Player title={film.title} youtubeId={id} videoUrl={film.videoUrl}>{picture}</Player>
-            : picture}
+          {still && <Still still={still} alt={`Still from ${film.title}`} sizes="60vw" />}
           <div>
             {film.description ? <PortableText value={film.description} /> : film.summary && <p>{film.summary}</p>}
-            <p>{film.role}, {film.year}</p>
             {film.trailerUrl && <p><a href={film.trailerUrl} target="_blank" rel="noopener noreferrer">Watch the trailer</a></p>}
             {film.scriptUrl && <p><a href={film.scriptUrl} target="_blank" rel="noopener noreferrer">Read the script</a></p>}
           </div>
@@ -65,6 +67,9 @@ export default async function FilmPage({ params }: FilmPageProps) {
           </section>
         )}
         <p className="bill">{credits.map(({ role, names }) => <span key={role}><i>{role}</i> {names} </span>)}</p>
+        {next.slug !== slug && (
+          <Link className="next" href={`/projects/${next.slug}`}><i>next</i> {next.title}</Link>
+        )}
       </main>
     </>
   );

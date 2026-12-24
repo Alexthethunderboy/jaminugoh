@@ -38,7 +38,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${text.variable} ${caps.variable}`}>
       <body>
-        <Header watch={watch && { title: watch.title, slug: watch.slug }} />
+        <Header
+          watch={watch && { title: watch.title, slug: watch.slug }}
+          hasPhotos={settings?.hasPhotos ?? false}
+          hasMusic={settings?.hasMusic ?? false}
+        />
         {children}
         <Footer settings={settings} />
         <Motion />

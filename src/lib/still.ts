@@ -9,7 +9,7 @@ export interface StillSource {
   height: number;
 }
 
-const WIDTHS = [640, 1280, 1920, 2560];
+const WIDTHS = [640, 1280, 1920, 2560, 3840];
 
 const fromFile = ({ name, width, height, large }: EnlargedStill): StillSource => ({
   src: `/film/${name}-hd.avif`,
@@ -32,7 +32,10 @@ export function resolveStill(image: Image | null, url: string | null): StillSour
   if (enlarged[key]) return fromFile(enlarged[key]);
   if (url || !image) return { src: key, width: 1280, height: 720 };
 
-  const [width, height] = (ref?.match(/-(\d+)x(\d+)-/)?.slice(1) ?? [1280, 720]).map(Number);
+  const [fullWidth, fullHeight] = (ref?.match(/-(\d+)x(\d+)-/)?.slice(1) ?? [1280, 720]).map(Number);
+  const { left = 0, right = 0, top = 0, bottom = 0 } = image.crop ?? {};
+  const width = Math.round(fullWidth * (1 - left - right));
+  const height = Math.round(fullHeight * (1 - top - bottom));
   const at = (w: number) => urlForImage(image).width(w).url();
   const widths = [...WIDTHS.filter((w) => w < width), width];
   return { src: at(Math.min(width, 1280)), srcSet: widths.map((w) => `${at(w)} ${w}w`).join(', '), width, height };

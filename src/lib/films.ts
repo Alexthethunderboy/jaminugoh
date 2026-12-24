@@ -1,7 +1,7 @@
 import type { PortableTextBlock } from '@portabletext/react';
 import type { Image } from 'sanity';
 import { client } from '@/sanity/lib/client';
-import { filmBySlugQuery, filmsQuery, settingsQuery } from '@/sanity/lib/queries';
+import { filmBySlugQuery, filmsQuery, photoSetsQuery, settingsQuery, tracksQuery } from '@/sanity/lib/queries';
 
 export const PERSON = 'Jamin Ugoh';
 
@@ -13,6 +13,8 @@ export interface Film {
   slug: string;
   role: string;
   year: string;
+  format: string | null;
+  minutes: number | null;
   group: Group;
   summary: string | null;
   poster: Image | null;
@@ -36,6 +38,33 @@ export interface Settings {
   clientRoster: string[] | null;
   socialLinks: { platform: string; url: string }[] | null;
   roles: string[] | null;
+  hasPhotos: boolean;
+  hasMusic: boolean;
+}
+
+export interface Shot {
+  _key: string;
+  caption: string | null;
+  photo: Image | null;
+  clipUrl: string | null;
+}
+
+export interface PhotoSet {
+  _id: string;
+  title: string;
+  intro: string | null;
+  shots: Shot[];
+}
+
+export interface Track {
+  _id: string;
+  title: string;
+  category: string | null;
+  year: string | null;
+  duration: string | null;
+  cover: Image | null;
+  listenUrl: string | null;
+  audioUrl: string | null;
 }
 
 const tidy = <T extends Film>(film: T): T => ({ ...film, title: film.title.trim(), role: film.role.trim() });
@@ -46,6 +75,10 @@ export const getFilm = async (slug: string) => {
   const film = await client.fetch<FilmDetail | null>(filmBySlugQuery, { slug });
   return film && tidy(film);
 };
+
+export const getPhotoSets = () => client.fetch<PhotoSet[]>(photoSetsQuery);
+
+export const getTracks = () => client.fetch<Track[]>(tracksQuery);
 
 export const getSettings = () => client.fetch<Settings | null>(settingsQuery);
 
@@ -65,5 +98,10 @@ export function sentence(roles: string[]) {
   const words = roles.map((role, i) => (i ? role.toLowerCase() : role));
   return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 }
+
+/** "Short film, 10 min". Either part may be missing in the Studio. */
+export const formatOf = ({ format, minutes }: Film) => [format, minutes && `${minutes} min`].filter(Boolean).join(', ');
+
+export const watchLabel = ({ format }: Film) => (format === 'Music video' ? 'Watch the video' : 'Watch the film');
 
 export const youtubeId = (url: string | null) => url?.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/)?.[1] ?? null;

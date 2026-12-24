@@ -19,6 +19,7 @@ export default async function AboutPage() {
       <div>
         <h1>Two homes, one archive</h1>
         {settings?.bio && <PortableText value={settings.bio} />}
+        <p>Earlier films credit him as Benjamin Ugoh.</p>
         {partners.length > 0 && (
           <>
             <h2>Worked with</h2>

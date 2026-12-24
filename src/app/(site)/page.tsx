@@ -1,13 +1,17 @@
 import type { CSSProperties } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Clip from '@/components/Clip';
 import Scene from '@/components/Scene';
 import Still from '@/components/Still';
+import WatchFilm from '@/components/WatchFilm';
 import { clips } from '@/content/media';
-import { creditFor, getFilms, getSettings, PERSON, sentence, type Film, type Group } from '@/lib/films';
+import { creditFor, formatOf, getFilms, getPhotoSets, getSettings, PERSON, sentence, type Film, type Group } from '@/lib/films';
 import { resolveStill } from '@/lib/still';
 
 export const revalidate = 30;
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const groups: { key: Group; title: string }[] = [
   { key: 'directed', title: 'Also directed' },
@@ -26,13 +30,14 @@ function Tile({ film }: { film: Film }) {
     <Link href={`/projects/${film.slug}`} style={{ '--ratio': ratio } as CSSProperties}>
       <span className="im">{clip ? <Clip {...clip} /> : still && <Still still={still} alt="" sizes="50vw" />}</span>
       <strong>{film.title}</strong>
-      <small>{film.role}, {film.year}</small>
+      <small>{[`${film.role}, ${film.year}`, formatOf(film)].filter(Boolean).join('. ')}</small>
     </Link>
   );
 }
 
 export default async function Home() {
-  const [films, settings] = await Promise.all([getFilms(), getSettings()]);
+  const [films, settings, sets] = await Promise.all([getFilms(), getSettings(), getPhotoSets()]);
+  const photos = sets.flatMap(({ shots }) => shots).filter(({ photo }) => photo).slice(0, 3);
   const roles = sentence(settings?.roles ?? []);
 
   return (
@@ -57,14 +62,30 @@ export default async function Home() {
             <Scene key={film._id} film={film}>
               <p className="credit"><i>{creditFor(film.role)}</i> {PERSON}, {film.year}</p>
               {film.summary && <p>{film.summary}</p>}
-              <Link className="btn" href={`/projects/${film.slug}`}>
-                {film.youtubeUrl || film.videoUrl ? 'Watch the film' : 'About the film'}
-                <span className="sr">: {film.title}</span>
-              </Link>
+              <div className="actions">
+                <WatchFilm film={film} />
+                <Link className={film.youtubeUrl || film.videoUrl ? undefined : 'btn'} href={`/projects/${film.slug}`}>About the film<span className="sr">: {film.title}</span></Link>
+              </div>
             </Scene>
           ))}
         </div>
         <div className="work" id="work">
+          {photos.length > 0 && (
+            <section>
+              <h2 className="cut"><span>Photographs</span></h2>
+              <div className="row shots">
+                {photos.map(({ _key, caption, photo }) => {
+                  const still = resolveStill(photo, null);
+                  return still && (
+                    <Link key={_key} href="/visual-expressions" style={{ '--ratio': still.width / still.height } as CSSProperties}>
+                      <span className="im"><Still still={still} alt={caption ?? 'Photograph'} sizes="50vw" /></span>
+                    </Link>
+                  );
+                })}
+              </div>
+              <p className="more"><Link className="btn" href="/visual-expressions">See the photographs</Link></p>
+            </section>
+          )}
           {groups.map(({ key, title }) => {
             const group = films.filter((film) => film.group === key);
             return group.length > 0 && (
@@ -77,11 +98,13 @@ export default async function Home() {
             );
           })}
         </div>
-        <dl className="roll">
+        <ul className="roll">
           {films.map((film) => (
-            <div key={film._id}><dt>{film.role.toLowerCase()}</dt><dd>{film.title}</dd></div>
+            <li key={film._id}>
+              <i>{film.role.toLowerCase()}</i> <Link href={`/projects/${film.slug}`}>{film.title}</Link> <small>{film.year.slice(0, 4)}</small>
+            </li>
           ))}
-        </dl>
+        </ul>
       </main>
     </>
   );

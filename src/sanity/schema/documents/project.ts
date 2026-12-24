@@ -76,6 +76,18 @@ export const project = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'format',
+      title: 'Format',
+      type: 'string',
+      options: { list: ['Short film', 'Music video', 'Documentary', 'Visual piece'] },
+    }),
+    defineField({
+      name: 'minutes',
+      title: 'Running Time (minutes)',
+      type: 'number',
+      validation: (rule) => rule.integer().positive(),
+    }),
+    defineField({
       name: 'videoUrl',
       title: 'Video URL (mp4)',
       type: 'url',

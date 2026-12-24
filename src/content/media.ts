@@ -1,10 +1,10 @@
 // Footage and enlarged stills prepared for the site. Files live in public/film.
 // Clips: NAME-4k, NAME-hd (AV1), NAME (H.264 fallback), NAME-phone (reframed).
 
-export const clips: Record<string, { name: string; label: string }> = {
+export const clips: Record<string, { name: string; label: string; bright?: boolean }> = {
   kairos: { name: 'kairos', label: 'Scenes from Kairos' },
   oore: { name: 'oore', label: 'Scenes from Oòrè' },
-  'visual-expressions-volume-1': { name: 've', label: 'Trees against a grey sky' },
+  'visual-expressions-volume-1': { name: 've', label: 'Trees against a grey sky', bright: true },
 };
 
 export interface EnlargedStill {

@@ -21,7 +21,7 @@ export default function Scene({ film, opening = false, children }: SceneProps) {
   const size = { '--letters': Math.max(...words.map((w) => w.length)), '--words': words.length } as CSSProperties;
   const Title = opening ? 'h1' : 'h2';
   const Wrapper = opening ? 'header' : 'section';
-  const look = [opening && (clip || still ? 'solo' : 'plain'), still && 'still'].filter(Boolean).join(' ');
+  const look = [opening && (clip || still ? 'solo' : 'plain'), still && 'still', clip?.bright && 'bright'].filter(Boolean).join(' ');
 
   return (
     <Wrapper className={`scene ${look}`}>
