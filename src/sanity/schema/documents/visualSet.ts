@@ -8,9 +8,9 @@ const caption = defineField({
   validation: (rule) => rule.required().warning('Add a caption so everyone knows what this shows.'),
 })
 
-export const photoSet = defineType({
-  name: 'photoSet',
-  title: 'Visual Expressions: Photos & Clips',
+export const visualSet = defineType({
+  name: 'visualSet',
+  title: 'Visual Expressions: Photos & Videos',
   type: 'document',
   fields: [
     defineField({
@@ -29,18 +29,18 @@ export const photoSet = defineType({
     }),
     defineField({
       name: 'shots',
-      title: 'Photos and Clips',
+      title: 'Photos and Videos',
       type: 'array',
       description:
-        'Drag in as many photos at once as you like, then drag to reorder. Uploads are public, and photos can carry their location, so remove it first for private places.',
+        'Drag in as many photos and videos as you like, then drag to reorder. Uploads are public and can carry their location, so remove it first for private places.',
       options: { layout: 'grid' },
       of: [
         defineArrayMember({ name: 'photo', title: 'Photo', type: 'image', options: { hotspot: true }, fields: [caption] }),
         defineArrayMember({
-          name: 'clip',
-          title: 'Clip',
+          name: 'video',
+          title: 'Video',
           type: 'file',
-          description: 'MP4 works in every browser. Keep clips under about 40 MB.',
+          description: 'MP4 (H.264), under about 40 MB. Add longer videos as a Project titled Visual Expressions Volume 2, 3 and so on.',
           options: { accept: 'video/mp4' },
           fields: [caption],
         }),

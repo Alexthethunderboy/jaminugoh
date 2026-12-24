@@ -5,17 +5,17 @@ import { useSelectedLayoutSegment } from 'next/navigation';
 
 interface HeaderProps {
   watch: { title: string; slug: string } | null;
-  hasPhotos: boolean;
+  hasVisuals: boolean;
   hasMusic: boolean;
 }
 
-export default function Header({ watch, hasPhotos, hasMusic }: HeaderProps) {
+export default function Header({ watch, hasVisuals, hasMusic }: HeaderProps) {
   // Not usePathname: Vercel can refresh the stored home page under another address, which breaks hydration.
   const segment = useSelectedLayoutSegment();
   const now = segment === null ? watch : null;
   const links = [
     { href: '/#work', label: 'Work', on: 'projects', show: true },
-    { href: '/visual-expressions', label: 'Photos', on: 'visual-expressions', show: hasPhotos },
+    { href: '/visual-expressions', label: 'Visuals', on: 'visual-expressions', show: hasVisuals },
     { href: '/music', label: 'Music', on: 'music', show: hasMusic },
     { href: '/about', label: 'About', on: 'about', show: true },
   ].filter(({ show }) => show);

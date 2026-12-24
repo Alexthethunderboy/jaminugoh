@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import Clip from '@/components/Clip';
 import Gallery from '@/components/Gallery';
 import WatchFilm from '@/components/WatchFilm';
-import { getFilms, getPhotoSets, PERSON } from '@/lib/films';
+import { getFilms, getVisualSets, PERSON } from '@/lib/films';
 import { resolveStill } from '@/lib/still';
 
 export const revalidate = 60;
@@ -15,7 +15,7 @@ const description = `Landscapes, buildings and nature, photographed and filmed b
 export const metadata: Metadata = { title: TITLE, description, alternates: { canonical: '/visual-expressions' } };
 
 export default async function VisualExpressionsPage() {
-  const [films, sets] = await Promise.all([getFilms(), getPhotoSets()]);
+  const [films, sets] = await Promise.all([getFilms(), getVisualSets()]);
   if (!sets.length) notFound();
   const volumes = films.filter((film) => film.title.startsWith(TITLE));
 
@@ -38,7 +38,7 @@ export default async function VisualExpressionsPage() {
             {set.intro && <p className="intro">{set.intro}</p>}
             <Gallery
               title={set.title}
-              items={set.shots.map(({ _key, caption, photo, clipUrl }) => ({ key: _key, caption: caption ?? '', still: resolveStill(photo, null), clipUrl }))}
+              items={set.shots.map(({ _key, caption, photo, videoUrl }) => ({ key: _key, caption: caption ?? '', still: resolveStill(photo, null), videoUrl }))}
             />
           </section>
         ))}

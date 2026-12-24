@@ -111,7 +111,11 @@ i { font-style: normal; font-weight: 500; font-size: .66em; text-transform: none
 
 .intro { max-width: 34em; margin: 0 0 28px; }
 .shots { max-width: calc(var(--sum, 9) * 84svh); margin-bottom: 20px; }
-.shots button { width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.row.shots video { aspect-ratio: var(--ratio); }
+/* A play mark tells videos from photos. */
+.moving { position: relative; }
+.moving::after { content: ''; position: absolute; left: 20px; bottom: 20px; border: solid transparent; border-width: 15px 0 15px 26px; border-left-color: var(--sodium); filter: drop-shadow(0 0 6px #000); }
+.shots button { width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .shots figcaption { margin-top: 10px; color: var(--dim); font-size: 18px; }
 .work section:has(> .shots) { padding-bottom: clamp(72px, 9vw, 130px); }
 .more { margin-top: 28px; }
@@ -119,14 +123,14 @@ i { font-style: normal; font-weight: 500; font-size: .66em; text-transform: none
 /* Full-screen films and photos */
 html:has(dialog[open]) { overflow: hidden; }
 .screen { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: #000; color: var(--screen); overflow: hidden; }
-.screen :is(iframe, video) { position: absolute; inset: 64px 0 0; width: 100%; height: calc(100% - 64px); border: 0; }
+.screen > :is(iframe, video) { position: absolute; inset: 64px 0 0; width: 100%; height: calc(100% - 64px); border: 0; }
 .screen button { min-height: 48px; padding: 0 20px; border: 0; background: #000; color: inherit; font: 700 26px/1 var(--caps); text-transform: uppercase; cursor: pointer; }
 .screen button:hover { color: var(--sodium); }
 .screen :focus-visible { outline-offset: -4px; }
 .screen .close { position: absolute; z-index: 1; top: 8px; right: calc(var(--pad) - 20px); }
 .strip { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; }
 .strip figure { flex: 0 0 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 64px 0 20px; scroll-snap-align: center; scroll-snap-stop: always; }
-.strip img { height: 100%; object-fit: contain; }
+.strip :is(img, video) { height: 100%; min-height: 0; object-fit: contain; }
 .strip figcaption { min-height: 48px; padding: 16px 230px 0 var(--pad); font-size: 18px; }
 .strip span { margin-left: 12px; color: var(--dim); white-space: nowrap; }
 .step { position: absolute; right: calc(var(--pad) - 20px); bottom: 16px; }

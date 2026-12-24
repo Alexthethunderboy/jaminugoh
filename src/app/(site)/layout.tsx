@@ -40,7 +40,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <body>
         <Header
           watch={watch && { title: watch.title, slug: watch.slug }}
-          hasPhotos={settings?.hasPhotos ?? false}
+          hasVisuals={settings?.hasVisuals ?? false}
           hasMusic={settings?.hasMusic ?? false}
         />
         {children}

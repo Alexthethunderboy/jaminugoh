@@ -39,8 +39,8 @@ export const filmBySlugQuery = groq`
   }
 `
 
-export const photoSetsQuery = groq`
-  *[_type == "photoSet" && count(shots[defined(asset)]) > 0] | order(sortOrder asc, _createdAt desc) {
+export const visualSetsQuery = groq`
+  *[_type == "visualSet" && count(shots[defined(asset)]) > 0] | order(sortOrder asc, _createdAt desc) {
     _id,
     title,
     intro,
@@ -48,7 +48,7 @@ export const photoSetsQuery = groq`
       _key,
       caption,
       "photo": select(_type == "photo" => { asset, crop, hotspot }),
-      "clipUrl": select(_type == "clip" => asset->url)
+      "videoUrl": select(_type == "video" => asset->url)
     }
   }
 `
@@ -70,7 +70,7 @@ export const settingsQuery = groq`
     clientRoster,
     "socialLinks": socialLinks[defined(platform) && defined(url)] { platform, url },
     "roles": *[_type == "heroSection"][0].roles,
-    "hasPhotos": count(*[_type == "photoSet" && count(shots[defined(asset)]) > 0]) > 0,
+    "hasVisuals": count(*[_type == "visualSet" && count(shots[defined(asset)]) > 0]) > 0,
     "hasMusic": count(*[${playable}]) > 0
   }
 `
